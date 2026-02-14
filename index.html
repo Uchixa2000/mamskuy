@@ -1,0 +1,668 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Valentine untuk Cecyllia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-1: #fff5fa;
+      --bg-2: #ffe9f1;
+      --ink: #6a2440;
+      --muted: #9a4f68;
+      --accent: #ef3f73;
+      --accent-2: #ff6f8f;
+      --white: #ffffff;
+      --card: rgba(255, 255, 255, 0.72);
+      --line: rgba(255, 255, 255, 0.8);
+      --shadow: 0 20px 45px rgba(180, 64, 106, 0.23);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100svh;
+      font-family: "DM Sans", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 18%, rgba(255, 255, 255, 0.85), transparent 34%),
+        radial-gradient(circle at 84% 14%, rgba(255, 185, 210, 0.75), transparent 32%),
+        linear-gradient(135deg, var(--bg-1), var(--bg-2));
+      overflow-x: hidden;
+      overflow-y: auto;
+      padding: 18px;
+      position: relative;
+    }
+
+    .glow {
+      position: fixed;
+      width: 220px;
+      height: 220px;
+      border-radius: 999px;
+      filter: blur(10px);
+      pointer-events: none;
+      z-index: 0;
+      animation: drift 9s ease-in-out infinite alternate;
+    }
+
+    .glow.one { top: -40px; left: -50px; background: rgba(248, 120, 167, 0.5); }
+    .glow.two { right: -60px; bottom: -30px; background: rgba(255, 165, 190, 0.42); animation-delay: 1.4s; }
+
+    .app {
+      width: min(560px, 100%);
+      min-height: min(88svh, 720px);
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(8px);
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      padding: clamp(20px, 3vw, 32px);
+      text-align: center;
+      opacity: 0;
+      transform: translateY(10px) scale(0.98);
+      pointer-events: none;
+      position: absolute;
+      inset: 0 auto auto 0;
+      transition: opacity 280ms ease, transform 280ms ease;
+    }
+
+    .card[data-step="1"] {
+      display: grid;
+      justify-items: center;
+      align-content: center;
+      gap: 10px;
+      min-height: 74svh;
+    }
+
+    .card.active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+      position: relative;
+      inset: auto;
+    }
+
+    .title {
+      font-family: "Playfair Display", serif;
+      font-size: clamp(1.8rem, 5vw, 2.8rem);
+      line-height: 1.12;
+      color: #a82f56;
+      margin-bottom: 8px;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: clamp(0.92rem, 2.5vw, 1.02rem);
+      line-height: 1.7;
+      margin: 0 auto;
+      max-width: 38ch;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 24px;
+      font: inherit;
+      font-weight: 700;
+      color: var(--white);
+      cursor: pointer;
+      background: linear-gradient(130deg, var(--accent), var(--accent-2));
+      box-shadow: 0 12px 20px rgba(225, 54, 113, 0.32);
+      transition: transform 150ms ease;
+      min-width: 138px;
+    }
+
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: translateY(0); }
+
+    .btn-ghost {
+      border: 2px solid #e88aa5;
+      background: #fff;
+      color: #a33e61;
+      box-shadow: none;
+    }
+
+    .small-note { margin-top: 8px; color: #a15b74; font-size: 0.9rem; }
+    .small-note.hidden { display: none; }
+    .hidden { display: none !important; }
+    .mt-20 { margin-top: 20px; }
+
+    .envelope {
+      width: min(250px, 70vw);
+      margin: 6px auto 14px;
+      aspect-ratio: 1.5 / 1;
+      position: relative;
+      cursor: pointer;
+      transition: transform 180ms ease;
+    }
+
+    .envelope:hover { transform: translateY(-2px); }
+
+    .env-body {
+      position: absolute;
+      inset: 30% 0 0 0;
+      background: #fff;
+      border-radius: 0 0 10px 10px;
+      box-shadow: inset 0 -8px 18px rgba(170, 61, 95, 0.1);
+    }
+
+    .env-top {
+      position: absolute;
+      inset: 0 0 auto 0;
+      margin: auto;
+      width: 100%;
+      height: 58%;
+      clip-path: polygon(0 0, 100% 0, 50% 78%);
+      background: #fff;
+      z-index: 2;
+    }
+
+    .env-side {
+      position: absolute;
+      top: 13%;
+      width: 18%;
+      height: 30%;
+      background: #f36ea0;
+      z-index: 1;
+    }
+
+    .env-side.left { left: 0; clip-path: polygon(0 0, 100% 100%, 0 100%); }
+    .env-side.right { right: 0; clip-path: polygon(100% 0, 0 100%, 100% 100%); }
+
+    .question-actions {
+      margin-top: 20px;
+      min-height: 60px;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    #noBtn {
+      position: relative;
+      transition: left 150ms ease, top 150ms ease;
+    }
+
+    .emoji-row {
+      font-size: 1.35rem;
+      margin-bottom: 10px;
+      letter-spacing: 6px;
+      color: #e73e73;
+    }
+
+    .msg-box {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 16px;
+      border: 1px solid #f4d6df;
+      padding: 16px;
+      margin-top: 16px;
+      color: #7a3952;
+      line-height: 1.8;
+      font-size: 0.95rem;
+    }
+
+    .music-box {
+      margin-top: 14px;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 16px;
+      border: 1px solid #f4d6df;
+      padding: 14px;
+    }
+
+    .music-title {
+      font-weight: 700;
+      color: #a13158;
+      margin-bottom: 10px;
+    }
+
+    .memory-box {
+      margin-top: 12px;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 16px;
+      border: 1px solid #f4d6df;
+      padding: 14px;
+      text-align: left;
+    }
+
+    .memory-title {
+      font-weight: 700;
+      color: #a13158;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .memory-item {
+      display: none;
+      color: #7a3952;
+      line-height: 1.6;
+      font-size: 0.93rem;
+      margin-bottom: 10px;
+    }
+
+    .memory-item.active {
+      display: block;
+    }
+
+    .gift-visual {
+      width: 220px;
+      height: 220px;
+      margin: 14px auto;
+      border-radius: 16px;
+      overflow: hidden;
+      background: linear-gradient(145deg, #ffd9e6, #ffc6da);
+      border: 1px solid #f5bfd2;
+      display: grid;
+      place-items: center;
+      font-size: 68px;
+    }
+
+    .gift-visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .gallery {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .gallery-item {
+      border-radius: 12px;
+      overflow: hidden;
+      background: linear-gradient(145deg, #e5b6c8, #ffcddd);
+      aspect-ratio: 1 / 1;
+      border: 1px solid #f4c7d7;
+      display: grid;
+      place-items: center;
+      color: #8f4f69;
+      font-size: 0.88rem;
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .memory-photo {
+      width: min(280px, 100%);
+      min-height: 280px;
+      margin: 12px auto;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #f4c7d7;
+      background: linear-gradient(145deg, #e5b6c8, #ffcddd);
+      display: grid;
+      place-items: center;
+      color: #8f4f69;
+      font-size: 0.9rem;
+    }
+
+    .memory-photo img {
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .petal {
+      position: fixed;
+      top: -20px;
+      color: #f26392;
+      opacity: 0.65;
+      font-size: 12px;
+      animation: fall linear forwards;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(110svh) translateX(28px) rotate(220deg);
+        opacity: 0;
+      }
+    }
+
+    @keyframes drift {
+      from { transform: translate(0, 0); }
+      to { transform: translate(14px, 12px); }
+    }
+
+    @media (max-width: 560px) {
+      .card { border-radius: 22px; }
+      .btn { width: 100%; }
+      .question-actions { min-height: 130px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="glow one" aria-hidden="true"></div>
+  <div class="glow two" aria-hidden="true"></div>
+
+  <main class="app">
+    <section class="card active" data-step="1">
+      <div class="envelope" id="envelopeBtn" role="button" tabindex="0" aria-label="Buka surat cinta">
+        <div class="env-side left"></div>
+        <div class="env-side right"></div>
+        <div class="env-top"></div>
+        <div class="env-body"></div>
+      </div>
+      <p class="sub">Tap untuk membuka</p>
+    </section>
+
+    <section class="card" data-step="2">
+      <div class="emoji-row">❤ ❤ ❤</div>
+      <h1 class="title">Will you be my Valentine?</h1>
+      <p class="sub">Please say yes</p>
+      <div class="question-actions" id="questionActions">
+        <button class="btn" id="yesBtn" type="button">YES</button>
+        <button class="btn btn-ghost" id="noBtn" type="button">NO</button>
+      </div>
+      <p class="small-note hidden" id="noNote">Eits, ga bisa 😝</p>
+    </section>
+
+    <section class="card" data-step="3">
+      <div class="emoji-row">🎉</div>
+      <h2 class="title">YEAAY! Kamu Beneran Mau ❤</h2>
+      <p class="sub">Mulai dari sekarang kamu resmi jadi... <b>My Valentine</b></p>
+      <div class="actions">
+        <button class="btn" type="button" id="toGiftBtn">Lanjut</button>
+        <button class="btn btn-ghost" type="button" id="backQuestionBtn">Ulangi pertanyaan</button>
+      </div>
+    </section>
+
+    <section class="card" data-step="4">
+      <h2 class="title">Ini kado spesial buat kamu</h2>
+      <div class="gift-visual">
+        <img src="kado.jpg" alt="Kado spesial" id="giftImg" />
+        <span id="giftFallback">💐</span>
+      </div>
+      <div class="mt-20">
+        <button class="btn" id="toGalleryBtn" type="button">Terima hadiahnya</button>
+      </div>
+    </section>
+
+    <section class="card" data-step="5">
+      <h2 class="title">Kado spesial</h2>
+      <p class="sub">Yeay! Udah jadi milik kamu ❤</p>
+      <div class="mt-20">
+        <button class="btn" id="toMusicBtn" type="button">Lanjut..</button>
+      </div>
+    </section>
+
+    <section class="card" data-step="6">
+      <h2 class="title">Putar Musik Dulu</h2>
+      <div class="music-box">
+        <button class="btn" id="musicBtn" type="button">Putar Lagu</button>
+        <audio id="musicPlayer" preload="none">
+          <source src="penjaga-hati.mp3" type="audio/mpeg" />
+        </audio>
+      </div>
+      <div class="mt-20">
+        <button class="btn" id="toPhotoBtn" type="button">Lanjut..</button>
+      </div>
+    </section>
+
+    <section class="card" data-step="7">
+      <h2 class="title">Haloo Cantikk!!!</h2>
+      <p class="sub">
+        Ini halaman khusus buat kamu, seseorang yang selalu punya tempat istimewa di hati aku.
+        Cantikmu selalu berhasil bikin hariku lebih tenang dan lebih semangat, bahkan cuma dengan senyummu aja rasanya dunia jadi lebih ringan.
+      </p>
+      <div class="gallery">
+        <div class="gallery-item"><img src="foto-1.jpeg" alt="Foto dia 1" /></div>
+        <div class="gallery-item"><img src="foto-2.jpeg" alt="Foto dia 2" /></div>
+      </div>
+      <div class="mt-20">
+        <button class="btn" id="toMemoryBtn" type="button">Lanjut ke Memory Bersama</button>
+      </div>
+    </section>
+
+    <section class="card" data-step="8">
+      <h2 class="title">With youu!!</h2>
+      <p class="sub">
+        Bersamamu, langkahku rasanya jadi lebih ringan dan penuh arti.
+        Ada kamu di sampingku bikin semuanya terasa lebih gampang dijalanin.
+        Makasih ya, udah jadi alasan aku terus semangat dan bahagia setiap hari 🤍
+      </p>
+      <div class="memory-photo" id="memoryPhoto">
+        <img src="foto-3.jpeg" alt="Foto bersama" />
+      </div>
+      <div class="mt-20">
+        <button class="btn" id="toFinalBtn" type="button">Satu halaman lagi...</button>
+      </div>
+    </section>
+
+    <section class="card" data-step="9">
+      <div class="emoji-row">❤ 💖 ❤</div>
+      <h2 class="title">Happy Valentine, My Love</h2>
+      <div class="msg-box" id="finalMessage">
+        Happy Valentine sayangku 💕
+        Makasih yaa udah hadir di hidup aku dan bikin semuanya jadi lebih berwarna.
+        Sejak kenal kamu, hari-hari aku rasanya nggak pernah biasa aja.
+        Selalu ada senyum yang kamu kasih, bahkan di saat aku lagi capek atau bad mood.
+        Kamu itu tempat cerita paling nyaman yang pernah aku punya.
+        Tempat pulang paling tenang walaupun cuma lewat chat atau telepon.
+        Aku bersyukur banget bisa kenal dan jalan bareng kamu sampai sekarang.
+        Makasih juga karena selalu sabar ngadepin sifat aku yang kadang nyebelin ini 🤭
+        Kamu ngajarin aku arti perhatian, pengertian, dan usaha yang tulus.
+        Setiap momen bareng kamu selalu jadi kenangan yang nggak mau aku lupain.
+        Aku nggak butuh yang sempurna, karena punya kamu aja udah lebih dari cukup.
+        Semoga kita bisa terus bareng, saling dukung, dan tumbuh sama-sama.
+        Kalau nanti ada masalah, kita hadapin bareng ya, jangan sendiri-sendiri.
+        Aku cuma mau bilang kalau aku sayang kamu, hari ini dan seterusnya.
+        Happy Valentine yaa cintaku ❤️✨
+      </div>
+      <div class="actions">
+        <button class="btn btn-ghost" id="restartBtn" type="button">Restart</button>
+        <button class="btn" id="copyBtn" type="button">Copy Message</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const cards = Array.from(document.querySelectorAll(".card[data-step]"));
+    const envelopeBtn = document.getElementById("envelopeBtn");
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const noNote = document.getElementById("noNote");
+    const toGiftBtn = document.getElementById("toGiftBtn");
+    const backQuestionBtn = document.getElementById("backQuestionBtn");
+    const toGalleryBtn = document.getElementById("toGalleryBtn");
+    const toMusicBtn = document.getElementById("toMusicBtn");
+    const toPhotoBtn = document.getElementById("toPhotoBtn");
+    const toMemoryBtn = document.getElementById("toMemoryBtn");
+    const toFinalBtn = document.getElementById("toFinalBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const finalMessage = document.getElementById("finalMessage");
+    const musicBtn = document.getElementById("musicBtn");
+    const musicPlayer = document.getElementById("musicPlayer");
+    const memoryPhoto = document.querySelector("#memoryPhoto img");
+    const giftImg = document.getElementById("giftImg");
+    const giftFallback = document.getElementById("giftFallback");
+    const giftVisual = document.querySelector(".gift-visual");
+    let currentStep = 1;
+
+    const showStep = (step) => {
+      currentStep = step;
+      cards.forEach((card) => {
+        card.classList.toggle("active", Number(card.dataset.step) === step);
+      });
+    };
+
+    function burstHearts(count) {
+      for (let i = 0; i < count; i += 1) {
+        const heart = document.createElement("span");
+        heart.className = "petal";
+        heart.textContent = ["❤", "💖", "💕", "💗"][Math.floor(Math.random() * 4)];
+        heart.style.left = `${Math.random() * 100}vw`;
+        heart.style.animationDuration = `${4 + Math.random() * 4}s`;
+        heart.style.fontSize = `${10 + Math.random() * 14}px`;
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 9000);
+      }
+    }
+
+    envelopeBtn.addEventListener("click", () => {
+      burstHearts(10);
+      showStep(2);
+    });
+
+    envelopeBtn.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        envelopeBtn.click();
+      }
+    });
+
+    yesBtn.addEventListener("click", () => {
+      burstHearts(16);
+      showStep(3);
+    });
+
+    noBtn.addEventListener("mouseenter", moveNoButton);
+    noBtn.addEventListener("click", moveNoButton);
+
+    function moveNoButton() {
+      noNote.classList.remove("hidden");
+      noNote.textContent = [
+        "Eits, ga bisa 😝",
+        "No lagi error hari ini 🤭",
+        "Pilihan yang valid cuma YES 😌"
+      ][Math.floor(Math.random() * 3)];
+
+      const maxX = window.innerWidth < 560 ? 40 : 90;
+      const maxY = window.innerWidth < 560 ? 34 : 20;
+      noBtn.style.left = `${(Math.random() - 0.5) * maxX}px`;
+      noBtn.style.top = `${(Math.random() - 0.5) * maxY}px`;
+    }
+
+    toGiftBtn.addEventListener("click", () => {
+      burstHearts(14);
+      showStep(4);
+    });
+
+    giftVisual.addEventListener("click", () => {
+      burstHearts(8);
+    });
+
+    backQuestionBtn.addEventListener("click", () => {
+      showStep(2);
+    });
+
+    toGalleryBtn.addEventListener("click", () => {
+      burstHearts(12);
+      showStep(5);
+    });
+
+    toMusicBtn.addEventListener("click", () => {
+      burstHearts(12);
+      showStep(6);
+    });
+
+    toPhotoBtn.addEventListener("click", () => {
+      burstHearts(14);
+      showStep(7);
+    });
+
+    toMemoryBtn.addEventListener("click", () => {
+      burstHearts(14);
+      showStep(8);
+    });
+
+    toFinalBtn.addEventListener("click", () => {
+      burstHearts(20);
+      showStep(9);
+    });
+
+    restartBtn.addEventListener("click", () => {
+      showStep(1);
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      const text = finalMessage.textContent.trim();
+      try {
+        await navigator.clipboard.writeText(text);
+        copyBtn.textContent = "Copied!";
+      } catch {
+        copyBtn.textContent = "Gagal Copy";
+      }
+      setTimeout(() => {
+        copyBtn.textContent = "Copy Message";
+      }, 1200);
+    });
+
+    musicBtn.addEventListener("click", async () => {
+      if (musicPlayer.paused) {
+        try {
+          await musicPlayer.play();
+          musicBtn.textContent = "Pause Lagu";
+        } catch {
+          musicBtn.textContent = "File lagu belum ada";
+        }
+      } else {
+        musicPlayer.pause();
+        musicBtn.textContent = "Putar Lagu";
+      }
+    });
+
+    musicPlayer.addEventListener("ended", () => {
+      musicBtn.textContent = "Putar Lagu";
+    });
+
+    giftImg.addEventListener("error", () => {
+      giftImg.style.display = "none";
+      giftFallback.style.display = "block";
+    });
+
+    giftImg.addEventListener("load", () => {
+      giftFallback.style.display = "none";
+    });
+
+    const galleryImages = document.querySelectorAll(".gallery-item img");
+    galleryImages.forEach((img, index) => {
+      img.addEventListener("error", () => {
+        img.style.display = "none";
+        const holder = img.parentElement;
+        holder.textContent = `Foto ${index + 1}`;
+      });
+    });
+
+    memoryPhoto.addEventListener("error", () => {
+      memoryPhoto.style.display = "none";
+      memoryPhoto.parentElement.textContent = "Foto bersama";
+    });
+
+    setInterval(() => {
+      burstHearts(4);
+    }, 1800);
+  </script>
+</body>
+</html>
